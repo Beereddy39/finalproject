@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Suggestions</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #eef2ff, #fdf2f8);
+    font-family: 'Segoe UI', 'Poppins', sans-serif;
+    min-height: 100vh;
+}
+
+/* 🔥 Dynamic Mood Background */
+.happy-bg { background: #e6fffa !important; }
+.sad-bg { background: #e3f2fd !important; }
+.angry-bg { background: #ffebee !important; }
+.fear-bg { background: #fff3e0 !important; }
+.stress-bg { background: #ede7f6 !important; }
+.neutral-bg { background: #f5f5f5 !important; }
+
+h2 {
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #2c3e50;
+}
+
+.btn {
+    border-radius: 40px;
+    padding: 8px 22px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+.card {
+    border-radius: 20px;
+    border: none;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.ai-reply {
+    background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+    border-left: 6px solid #2e7d32;
+}
+
+ul {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 15px;
+}
+
+ul li {
+    background: linear-gradient(135deg, #ffffff, #f8fafc);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    transition: 0.3s;
+    border-left: 4px solid #6366f1;
+}
+
+ul li:hover {
+    transform: translateX(6px);
+}
+
+.empty-msg {
+    font-style: italic;
+    color: #6c757d;
+    text-align: center;
+}
+
+.container {
+    max-width: 850px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 Dynamic background based on FINAL emotion -->
+<div class="container mt-5 
+{% if latest_entry.final_emotion == 'happy' %}happy-bg
+{% elif latest_entry.final_emotion == 'sadness' %}sad-bg
+{% elif latest_entry.final_emotion == 'anger' %}angry-bg
+{% elif latest_entry.final_emotion == 'fear' %}fear-bg
+{% elif latest_entry.final_emotion == 'stress' %}stress-bg
+{% else %}neutral-bg
+{% endif %}
+">
+
+<h2 class="text-center text-primary mb-4">
+AI Emotional Support & Suggestions
+</h2>
+
+<div class="text-center mb-4">
+<a href="{% url 'index' %}" class="btn btn-outline-dark me-2">Write Diary</a>
+<a href="{% url 'mood_dashboard' %}" class="btn btn-outline-primary me-2">Dashboard</a>
+<a href="{% url 'view_entries' %}" class="btn btn-outline-success">Entries</a>
+</div>
+
+<!-- 🔥 Emotion Summary -->
+<div class="card shadow-sm mb-4">
+<div class="card-body">
+
+<h5 class="text-dark mb-3">Your Emotional Analysis</h5>
+
+<p>
+📝 <strong>Text Emotion:</strong>
+<span class="badge bg-secondary">
+{{ latest_entry.detected_emotion|title }}
+</span>
+</p>
+
+<p>
+😊 <strong>Face Emotion:</strong>
+<span class="badge bg-info text-dark">
+{{ latest_entry.face_emotion|title }}
+</span>
+</p>
+
+<p>
+🧠 <strong>Final Emotion:</strong>
+<span class="badge bg-primary">
+{{ latest_entry.final_emotion|title }}
+</span>
+</p>
+
+</div>
+</div>
+
+<!-- 🔥 AI Reply -->
+{% if ai_reply %}
+<div class="card ai-reply mb-4">
+<div class="card-body">
+<h5 class="text-success">AI Reply</h5>
+<p>{{ ai_reply }}</p>
+</div>
+</div>
+{% endif %}
+
+<!-- 🔥 Suggestions -->
+<div class="card">
+<div class="card-body">
+
+<h5 class="text-primary">
+Personalized Tips for Your Wellbeing
+</h5>
+
+{% if suggestions_list %}
+<ul>
+{% for suggestion in suggestions_list %}
+<li>
+{% if suggestion.type %}
+<strong>{{ suggestion.type|title }}:</strong>
+{% endif %}
+{{ suggestion.text }}
+</li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="empty-msg">No suggestions available</p>
+{% endif %}
+
+</div>
+</div>
+
+</div>
+
+</body>
+</html>
